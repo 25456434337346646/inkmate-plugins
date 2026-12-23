@@ -1,0 +1,10 @@
+{
+  "id": "inkmate-sync",
+  "name": "同砚 Inkmate",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "同砚（Inkmate / tiku）官方插件：知识卡片 [[双链]] 双向同步（带 Frontmatter 与冲突保护）、[[tiku:ID]] 题目引用卡片及 Markdown 推题入库。",
+  "author": "Inkmate Team",
+  "authorUrl": "https://inkmate.work",
+  "isDesktopOnly": false
+}

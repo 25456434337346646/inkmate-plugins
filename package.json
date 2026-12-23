@@ -1,0 +1,15 @@
+{
+  "name": "inkmate-plugins",
+  "private": true,
+  "version": "0.1.0",
+  "description": "同砚（Inkmate / tiku）官方开源公开插件生态",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@inkmate/sdk && npm run build --workspace=@inkmate/mcp-server && npm run build --workspace=@inkmate/browser-extension && npm run build --workspace=@inkmate/office-addin && npm run build --workspace=@inkmate/obsidian-plugin",
+    "test": "npm test --workspace=@inkmate/sdk && npm test --workspace=@inkmate/mcp-server && npm test --workspace=@inkmate/browser-extension && npm test --workspace=@inkmate/office-addin && npm test --workspace=@inkmate/obsidian-plugin && python3 -m unittest discover -s python-plugins/anki-addon/tests -v"
+  }
+}

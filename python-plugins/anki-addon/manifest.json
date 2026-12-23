@@ -1,0 +1,10 @@
+{
+  "package": "inkmate_anki_sync",
+  "name": "同砚 Anki 同步插件 (Inkmate Sync)",
+  "author": "Inkmate (同砚)",
+  "version": "0.1.0",
+  "human_version": "0.1.0",
+  "homepage": "https://github.com/inkmate/inkmate-plugins",
+  "min_point_version": 50,
+  "conflicts": []
+}

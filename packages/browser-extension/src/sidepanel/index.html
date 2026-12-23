@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>同砚剪题助手</title>
+    <link rel="stylesheet" href="./sidepanel.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- 顶部栏 -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="seal" aria-hidden="true">砚</span>
+          <div class="brand-text">
+            <h1>同砚剪题助手</h1>
+            <button id="connBadge" class="conn-badge" type="button" title="点击打开连接设置">
+              <span class="dot"></span>
+              <span id="connBadgeText">检测连接中…</span>
+            </button>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btnTheme" class="icon-btn" type="button" title="切换浅色/深色主题" aria-label="切换主题">◐</button>
+          <button id="btnRefreshSpaces" class="icon-btn" type="button" title="刷新空间与目录" aria-label="刷新目录">↻</button>
+          <button id="btnSettings" class="icon-btn" type="button" title="打开设置页" aria-label="打开设置">⚙</button>
+        </div>
+      </header>
+
+      <!-- 模式切换标签栏 -->
+      <nav class="mode-tabs" role="tablist" aria-label="剪题模式">
+        <button class="mode-tab active" type="button" role="tab" data-mode="snip" aria-selected="true">
+          区域截图
+        </button>
+        <button class="mode-tab" type="button" role="tab" data-mode="dom" aria-selected="false">
+          网页无损提取
+        </button>
+        <button class="mode-tab" type="button" role="tab" data-mode="vocab" aria-selected="false">
+          划词收生词
+        </button>
+      </nav>
+
+      <!-- 通知提示条 -->
+      <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <main class="main">
+        <!-- 区域截图模式区 -->
+        <section id="panelSnip" class="card mode-panel">
+          <div class="capture-actions">
+            <button id="btnStartSnip" class="btn btn-primary" type="button">
+              框选区域截图 <kbd>Alt+Shift+Q</kbd>
+            </button>
+            <label class="btn btn-secondary file-btn" title="从本地选择题目截图">
+              选图
+              <input id="inputFileImage" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+          <p class="hint-line">提示：也可以直接在本面板按 <kbd>Ctrl/⌘+V</kbd> 粘贴剪贴板截图。</p>
+
+          <div id="snipPreviewWrap" class="snip-preview hidden">
+            <img id="snipPreviewImg" alt="已截取的题目区域" />
+            <div class="snip-meta">
+              <span id="snipDimensions"></span>
+              <div class="snip-meta-actions">
+                <button id="btnInsertFigureNow" class="btn-link" type="button">仅上传配图插入题干</button>
+                <button id="btnClearSnip" class="btn-link danger" type="button">清除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 双模式 AI 引擎切换 -->
+          <div class="ai-engine-box">
+            <div class="ai-engine-head">
+              <span class="label-sm">AI 识图引擎</span>
+              <div class="segmented" role="group" aria-label="AI 识图引擎">
+                <button id="btnEngineCloud" class="seg-btn active" type="button" data-engine="cloud">
+                  同砚云端识图
+                </button>
+                <button id="btnEngineByok" class="seg-btn" type="button" data-engine="byok">
+                  自带第三方 API
+                </button>
+              </div>
+            </div>
+            <div id="aiEngineNotice" class="engine-notice"></div>
+            <div class="ocr-action-row">
+              <button id="btnRunOcr" class="btn btn-accent-outline full" type="button" disabled>
+                开始 AI 识别题目
+              </button>
+            </div>
+            <div id="ocrResultBanner" class="ocr-result-banner hidden"></div>
+            <div id="multiQuestionSwitcher" class="multi-q-bar hidden"></div>
+          </div>
+        </section>
+
+        <!-- 网页文字无损提取模式区 -->
+        <section id="panelDom" class="card mode-panel hidden">
+          <div class="capture-actions">
+            <button id="btnExtractDom" class="btn btn-primary full" type="button">
+              无损提取当前选中内容 <span class="pill-zero">0 点数</span>
+            </button>
+          </div>
+          <p class="hint-line">
+            自动识别 KaTeX、MathJax v2/v3、MathML 与公式图片，直接还原为标准 <code>$...$</code> / <code>$$...$$</code>。
+          </p>
+          <div id="domExtractStats" class="dom-stats hidden"></div>
+        </section>
+
+        <!-- 相似题实时查重横幅（截图 & DOM 模式共享） -->
+        <section id="dedupBanner" class="dedup-banner hidden" aria-live="polite">
+          <div class="dedup-head">
+            <strong id="dedupTitle">检测到相似题目</strong>
+            <div class="dedup-actions">
+              <button id="btnToggleDedupList" class="btn-link" type="button">展开</button>
+              <button id="btnDismissDedup" class="btn-link" type="button">忽略</button>
+            </div>
+          </div>
+          <div id="dedupList" class="dedup-list hidden"></div>
+        </section>
+
+        <!-- 题目草稿编辑与预览表单（截图 & DOM 模式共享） -->
+        <section id="questionFormSection" class="card form-section">
+          <div class="section-head">
+            <h2>题目草稿</h2>
+            <div class="section-head-actions">
+              <button id="btnManualDedup" class="btn-link" type="button" title="按当前题干检查同砚题库中是否有相似题">
+                查重
+              </button>
+              <div class="segmented compact">
+                <button id="btnViewEdit" class="seg-btn active" type="button">编辑</button>
+                <button id="btnViewPreview" class="seg-btn" type="button">实时预览</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="draftEditArea">
+            <div class="row-2">
+              <label class="field">
+                <span>题型</span>
+                <select id="fieldType">
+                  <option value="single">单选题</option>
+                  <option value="multiple">多选题</option>
+                  <option value="judge">判断题</option>
+                  <option value="blank">填空题</option>
+                  <option value="proof">证明题</option>
+                  <option value="calc">计算题</option>
+                  <option value="answer" selected>解答题</option>
+                </select>
+              </label>
+              <div class="field">
+                <span>难度（1–5）</span>
+                <div id="difficultyPills" class="difficulty-pills" role="radiogroup" aria-label="难度">
+                  <button type="button" class="diff-pill" data-diff="1">1</button>
+                  <button type="button" class="diff-pill" data-diff="2">2</button>
+                  <button type="button" class="diff-pill active" data-diff="3">3</button>
+                  <button type="button" class="diff-pill" data-diff="4">4</button>
+                  <button type="button" class="diff-pill" data-diff="5">5</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>题干（支持 Markdown 与 <code>$...$</code> LaTeX）</span>
+              <textarea id="fieldStem" rows="5" placeholder="框选截图识别或无损提取网页内容后将自动填入此处…"></textarea>
+            </label>
+
+            <div id="optionsGroup" class="field">
+              <div class="field-row-head">
+                <span>选项（不含 A. / B. 前缀）</span>
+                <button id="btnAddOption" class="btn-link" type="button">+ 添加选项</button>
+              </div>
+              <div id="optionsList" class="options-list"></div>
+            </div>
+
+            <label class="field">
+              <span>参考答案</span>
+              <textarea id="fieldAnswer" rows="2" placeholder="可选；选择题直接填字母如 A 或 AC"></textarea>
+            </label>
+
+            <label class="field">
+              <span>题目解析</span>
+              <textarea id="fieldAnalysis" rows="3" placeholder="可选；支持 Markdown 与 LaTeX 公式"></textarea>
+            </label>
+
+            <div class="row-2">
+              <label class="field">
+                <span>知识点（逗号分隔）</span>
+                <input id="fieldKnowledge" type="text" placeholder="如：导数单调性, 极值" />
+              </label>
+              <label class="field">
+                <span>来源备注</span>
+                <input id="fieldSource" type="text" placeholder="自动记录当前网页标题" />
+              </label>
+            </div>
+          </div>
+
+          <div id="draftPreviewArea" class="preview-box hidden"></div>
+
+          <!-- Overleaf 联动工具栏 -->
+          <div class="overleaf-bar">
+            <span id="overleafStatus" class="overleaf-label">Overleaf / LaTeX 导出</span>
+            <div class="overleaf-actions">
+              <button id="btnCopyLatex" class="btn btn-ghost-sm" type="button">复制 LaTeX</button>
+              <button id="btnInsertOverleaf" class="btn btn-ghost-sm" type="button">插入到 Overleaf</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 目标空间与目录选择（截图 & DOM 模式共享） -->
+        <section id="targetSection" class="card target-section">
+          <div class="section-head">
+            <h2>入库位置</h2>
+            <button id="btnNewCatalog" class="btn-link" type="button">+ 新建目录</button>
+          </div>
+          <div class="row-2">
+            <label class="field">
+              <span>目标空间</span>
+              <select id="selectSpace">
+                <option value="">请先配置连接…</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>目标目录</span>
+              <select id="selectCatalog">
+                <option value="">请先选择空间…</option>
+              </select>
+            </label>
+          </div>
+          <div id="pinnedCatalogsWrap" class="pinned-wrap hidden">
+            <span class="pinned-label">常用目录：</span>
+            <div id="pinnedCatalogChips" class="pinned-chips"></div>
+          </div>
+          <div id="newCatalogRow" class="new-catalog-row hidden">
+            <input id="inputNewCatalogName" type="text" placeholder="输入新目录名称（如：2026 错题剪辑）" maxlength="80" />
+            <button id="btnConfirmNewCatalog" class="btn btn-secondary-sm" type="button">创建</button>
+            <button id="btnCancelNewCatalog" class="btn-link" type="button">取消</button>
+          </div>
+          <label id="attachSnipOption" class="checkbox-line hidden">
+            <input id="chkAttachSnip" type="checkbox" />
+            <span>保存时一并上传当前截图并作为配图附在题干末尾</span>
+          </label>
+        </section>
+
+        <!-- 划词收生词模式区 -->
+        <section id="panelVocab" class="card mode-panel hidden">
+          <div class="capture-actions">
+            <button id="btnCaptureWord" class="btn btn-primary full" type="button">
+              捕获当前网页选中单词与例句
+            </button>
+          </div>
+
+          <div class="row-2">
+            <label class="field">
+              <span>词头（headword）*</span>
+              <input id="vocabHeadword" type="text" placeholder="e.g. ubiquitous" />
+            </label>
+            <label class="field">
+              <span>展示词形（word）</span>
+              <input id="vocabWord" type="text" placeholder="留空默认与词头一致" />
+            </label>
+          </div>
+
+          <div class="row-3">
+            <label class="field">
+              <span>词性</span>
+              <input id="vocabPos" type="text" placeholder="adj. / v." />
+            </label>
+            <label class="field">
+              <span>英式音标</span>
+              <input id="vocabUk" type="text" placeholder="/juːˈbɪkwɪtəs/" />
+            </label>
+            <label class="field">
+              <span>美式音标</span>
+              <input id="vocabUs" type="text" placeholder="/juːˈbɪkwɪtəs/" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>中文释义 *</span>
+            <input id="vocabMeaning" type="text" placeholder="如：无处不在的；普遍存在的" />
+          </label>
+
+          <label class="field">
+            <span>语境例句</span>
+            <textarea id="vocabContext" rows="3" placeholder="划词时自动截取所在整句"></textarea>
+          </label>
+
+          <div class="row-2">
+            <label class="field">
+              <span>常见搭配（逗号分隔）</span>
+              <input id="vocabCollocations" type="text" placeholder="become ubiquitous, ubiquitous presence" />
+            </label>
+            <label class="field">
+              <span>分级标签（逗号分隔）</span>
+              <input id="vocabTags" type="text" placeholder="CET6, 考研, 外刊" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>助记 / 笔记</span>
+            <input id="vocabNote" type="text" placeholder="可选；词根词缀或易混辨析" />
+          </label>
+
+          <button id="btnSaveVocab" class="btn btn-primary full" type="button">
+            存入同砚云端生词本
+          </button>
+        </section>
+      </main>
+
+      <!-- 底部固定操作栏（截图 & DOM 模式） -->
+      <footer id="questionFooter" class="footer">
+        <button id="btnResetDraft" class="btn btn-secondary" type="button">清空草稿</button>
+        <button id="btnSaveQuestion" class="btn btn-primary grow" type="button">保存到同砚题库</button>
+      </footer>
+    </div>
+
+    <script type="module" src="./sidepanel.js"></script>
+  </body>
+</html>

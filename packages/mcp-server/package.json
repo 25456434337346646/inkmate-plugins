@@ -1,0 +1,26 @@
+{
+  "name": "@inkmate/mcp-server",
+  "version": "0.1.0",
+  "description": "同砚（Inkmate / tiku）官方 MCP Server（支持 stdio 与 Streamable HTTP，零第三方运行时依赖）",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "bin": {
+    "inkmate-mcp": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "dependencies": {
+    "@inkmate/sdk": "^0.1.0"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "node --test ./test/*.test.mjs"
+  }
+}

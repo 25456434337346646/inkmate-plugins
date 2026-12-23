@@ -1,0 +1,20 @@
+{
+  "name": "@inkmate/office-addin",
+  "version": "0.1.0",
+  "description": "同砚（Inkmate / tiku）Word & WPS 题库加载项：双端复用侧边栏、原生 OMML 公式插题与旧卷反向入库",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./client": "./src/shared/client.js",
+    "./pkce": "./src/shared/pkce.js",
+    "./reverse-parser": "./src/shared/reverse-parser.js",
+    "./host-bridge": "./src/adapters/host-bridge.js",
+    "./word-adapter": "./src/adapters/word-adapter.js",
+    "./wps-adapter": "./src/adapters/wps-adapter.js"
+  },
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "node --test ./test/*.test.mjs",
+    "serve": "node ./scripts/dev-server.mjs"
+  }
+}

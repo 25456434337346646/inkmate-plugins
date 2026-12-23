@@ -1,0 +1,23 @@
+{
+  "name": "@inkmate/sdk",
+  "version": "0.1.0",
+  "description": "同砚（Inkmate / tiku）Open API v1 零依赖 TypeScript SDK",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/desktop-bridge.d.ts",
+      "import": "./dist/desktop-bridge.js"
+    }
+  },
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "node --test ./test/*.test.mjs"
+  }
+}

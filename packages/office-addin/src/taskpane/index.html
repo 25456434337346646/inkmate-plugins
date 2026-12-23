@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>同砚题库 · Word / WPS 加载项</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./taskpane.css" />
+  <script>
+    (function bootstrapOfficeRuntime() {
+      var isWps =
+        /[?&]host=wps\b/i.test(window.location.search) ||
+        typeof window.wps !== "undefined" ||
+        typeof window.Application !== "undefined";
+      if (!isWps && window.location.protocol !== "file:") {
+        var s = document.createElement("script");
+        s.src = "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
+        s.async = true;
+        s.onerror = function () {
+          // 离线或独立浏览器预览时静默回退
+        };
+        document.head.appendChild(s);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-seal" aria-hidden="true">砚</span>
+        <div class="brand-text">
+          <h1 class="brand-title">同砚题库</h1>
+          <span id="host-badge" class="host-badge" title="当前检测到的文档宿主">检测宿主中…</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="conn-pill" class="conn-pill is-offline" title="连接状态">未连接</span>
+        <button id="btn-theme" type="button" class="icon-btn" title="切换明暗纸面主题" aria-label="切换明暗主题">◐</button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="主要功能">
+      <button type="button" class="tab-btn is-active" data-tab="search" role="tab" aria-selected="true">搜题插题</button>
+      <button type="button" class="tab-btn" data-tab="reverse" role="tab" aria-selected="false">反向入库</button>
+      <button type="button" class="tab-btn" data-tab="connect" role="tab" aria-selected="false">连接设置</button>
+    </nav>
+
+    <div id="toast-bar" class="toast-bar" hidden role="status" aria-live="polite"></div>
+
+    <main class="main-body">
+      <!-- ==================== TAB 1: 搜题插题 ==================== -->
+      <section id="panel-search" class="tab-panel is-active" data-panel="search">
+        <div id="search-unconnected-notice" class="empty-card" hidden>
+          <p class="empty-title">尚未连接同砚题库</p>
+          <p class="empty-desc">支持个人访问令牌（<code>tku_</code>）、公开 OAuth2 PKCE 或桌面端本机直连。</p>
+          <button type="button" class="btn btn-primary" data-jump-tab="connect">前往连接设置</button>
+        </div>
+
+        <div id="search-workspace">
+          <div class="card filter-card">
+            <div class="form-row">
+              <label class="field-label" for="search-space">题库空间</label>
+              <div class="inline-row">
+                <select id="search-space" class="input select-input"></select>
+                <button id="btn-refresh-spaces" type="button" class="btn btn-ghost btn-sm" title="刷新空间与目录">刷新</button>
+              </div>
+            </div>
+
+            <div class="catalog-section">
+              <div class="catalog-header">
+                <span class="field-label">目录筛选</span>
+                <button id="btn-toggle-tree" type="button" class="link-btn">展开目录树</button>
+              </div>
+              <div id="pinned-catalogs-bar" class="pinned-bar" hidden></div>
+              <div id="selected-catalog-chip" class="selected-catalog-row">
+                <span id="selected-catalog-name" class="muted-text">当前：全部目录</span>
+                <button id="btn-clear-catalog" type="button" class="link-btn" hidden>清除</button>
+              </div>
+              <div id="catalog-tree" class="catalog-tree" hidden></div>
+            </div>
+
+            <form id="search-form" class="search-form">
+              <div class="inline-row">
+                <input
+                  id="search-keyword"
+                  type="search"
+                  class="input"
+                  placeholder="输入关键词搜题（空格分词）…"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary btn-sm">搜索</button>
+              </div>
+              <div class="filter-grid">
+                <select id="search-type" class="input select-input" aria-label="按题型筛选">
+                  <option value="">全部题型</option>
+                  <option value="single">单选题</option>
+                  <option value="multiple">多选题</option>
+                  <option value="judge">判断题</option>
+                  <option value="blank">填空题</option>
+                  <option value="proof">证明题</option>
+                  <option value="calc">计算题</option>
+                  <option value="answer">解答题</option>
+                </select>
+                <select id="search-difficulty" class="input select-input" aria-label="按难度筛选">
+                  <option value="">全部难度</option>
+                  <option value="1">★ 难度 1</option>
+                  <option value="2">★★ 难度 2</option>
+                  <option value="3">★★★ 难度 3</option>
+                  <option value="4">★★★★ 难度 4</option>
+                  <option value="5">★★★★★ 难度 5</option>
+                </select>
+              </div>
+            </form>
+          </div>
+
+          <div class="results-meta">
+            <span id="results-summary" class="muted-text">请搜索或选择目录浏览题目</span>
+            <button id="btn-select-page" type="button" class="link-btn" hidden>全选本页</button>
+          </div>
+
+          <div id="question-list" class="question-list"></div>
+
+          <div id="pagination-bar" class="pagination-bar" hidden>
+            <button id="btn-prev-page" type="button" class="btn btn-ghost btn-sm">上一页</button>
+            <span id="page-indicator" class="muted-text">第 1 / 1 页</span>
+            <button id="btn-next-page" type="button" class="btn btn-ghost btn-sm">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 反向入库 ==================== -->
+      <section id="panel-reverse" class="tab-panel" data-panel="reverse" hidden>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">选中文档题目反向入库</h2>
+            <p class="section-desc">在 Word / WPS 中框选旧试卷的一道题（含选项、答案、解析），点击下方按钮自动拆分并查重入库。</p>
+          </div>
+          <div class="action-row">
+            <button id="btn-read-selection" type="button" class="btn btn-primary">读取文档选中内容</button>
+            <button id="btn-reparse-raw" type="button" class="btn btn-ghost">重新解析文本</button>
+          </div>
+          <details id="raw-selection-details" class="details-box">
+            <summary>原始选中文本 / OOXML（也可直接粘贴）</summary>
+            <textarea
+              id="reverse-raw-input"
+              class="textarea"
+              rows="5"
+              placeholder="在此粘贴旧试卷题目文本或 OOXML，点击「重新解析文本」…"
+            ></textarea>
+          </details>
+          <div id="reverse-parse-warnings" class="warn-box" hidden></div>
+        </div>
+
+        <form id="reverse-form" class="card form-stack">
+          <div class="filter-grid">
+            <div class="form-row">
+              <label class="field-label" for="reverse-space">目标空间（私有可写）</label>
+              <select id="reverse-space" class="input select-input"></select>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="reverse-catalog">目标目录</label>
+              <select id="reverse-catalog" class="input select-input"></select>
+            </div>
+          </div>
+
+          <div class="filter-grid">
+            <div class="form-row">
+              <label class="field-label" for="reverse-type">题型</label>
+              <select id="reverse-type" class="input select-input">
+                <option value="single">单选题</option>
+                <option value="multiple">多选题</option>
+                <option value="blank">填空题</option>
+                <option value="judge">判断题</option>
+                <option value="proof">证明题</option>
+                <option value="calc">计算题</option>
+                <option value="answer" selected>解答题</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="reverse-difficulty">难度</label>
+              <select id="reverse-difficulty" class="input select-input">
+                <option value="1">★ 1（基础）</option>
+                <option value="2">★★ 2（较易）</option>
+                <option value="3" selected>★★★ 3（中等）</option>
+                <option value="4">★★★★ 4（较难）</option>
+                <option value="5">★★★★★ 5（压轴）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="reverse-stem">题干（支持 LaTeX <code>$...$</code>）</label>
+            <textarea id="reverse-stem" class="textarea" rows="4" placeholder="解析后的题干内容…" required></textarea>
+          </div>
+
+          <div id="reverse-options-group" class="form-row">
+            <div class="catalog-header">
+              <label class="field-label">选项（A–G）</label>
+              <button id="btn-add-option" type="button" class="link-btn">+ 添加选项</button>
+            </div>
+            <div id="reverse-options-list" class="options-editor"></div>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="reverse-answer">答案</label>
+            <textarea id="reverse-answer" class="textarea" rows="2" placeholder="例如 B、AC 或解答结果…"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="reverse-analysis">解析</label>
+            <textarea id="reverse-analysis" class="textarea" rows="3" placeholder="可选：解题思路与步骤…"></textarea>
+          </div>
+
+          <div class="form-row">
+            <label class="field-label" for="reverse-source">来源（可选）</label>
+            <input id="reverse-source" type="text" class="input" placeholder="例如：2025年新课标Ⅰ卷" />
+          </div>
+
+          <div class="action-row">
+            <button id="btn-check-similar" type="button" class="btn btn-ghost">查相似题</button>
+            <button id="btn-save-question" type="submit" class="btn btn-primary">保存到同砚题库</button>
+          </div>
+
+          <div id="similar-results" class="similar-box" hidden></div>
+        </form>
+      </section>
+
+      <!-- ==================== TAB 3: 连接设置 ==================== -->
+      <section id="panel-connect" class="tab-panel" data-panel="connect" hidden>
+        <div class="card form-stack">
+          <div class="section-head">
+            <h2 class="section-title">连接同砚（Open API v1）</h2>
+            <p class="section-desc">支持网站版、自部署实例及 Electron 桌面端，凭据仅保存在本机浏览器存储中。</p>
+          </div>
+
+          <div class="segmented" role="radiogroup" aria-label="连接模式">
+            <button type="button" class="seg-btn is-active" data-auth-mode="pat">个人令牌 PAT</button>
+            <button type="button" class="seg-btn" data-auth-mode="pkce">OAuth2 PKCE</button>
+            <button type="button" class="seg-btn" data-auth-mode="desktop">桌面端直连</button>
+          </div>
+
+          <!-- 模式 1: PAT -->
+          <div id="auth-pane-pat" class="auth-pane form-stack">
+            <div class="form-row">
+              <label class="field-label" for="pat-base-url">同砚服务地址</label>
+              <input id="pat-base-url" type="url" class="input" placeholder="https://inkmate.work" />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="pat-token">个人访问令牌（<code>tku_</code> 开头）</label>
+              <input id="pat-token" type="password" class="input" placeholder="tku_..." autocomplete="off" />
+              <p class="field-hint">
+                在同砚「个人中心 → 开放令牌」生成，推荐勾选：<code>profile:read</code> <code>spaces:read</code>
+                <code>catalogs:read</code> <code>questions:read</code> <code>questions:write</code> <code>papers:export</code>
+              </p>
+            </div>
+            <button id="btn-save-pat" type="button" class="btn btn-primary">测试并保存连接</button>
+          </div>
+
+          <!-- 模式 2: Public OAuth2 PKCE -->
+          <div id="auth-pane-pkce" class="auth-pane form-stack" hidden>
+            <div class="form-row">
+              <label class="field-label" for="pkce-base-url">同砚服务地址</label>
+              <input id="pkce-base-url" type="url" class="input" placeholder="https://inkmate.work" />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="pkce-client-id">公开客户端 ID（<code>qbk_</code> 开头）</label>
+              <input id="pkce-client-id" type="text" class="input" placeholder="qbk_..." />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="pkce-redirect-uri">回调地址（Redirect URI）</label>
+              <input id="pkce-redirect-uri" type="url" class="input" />
+            </div>
+            <button id="btn-start-pkce" type="button" class="btn btn-primary">生成 S256 授权链接并登录</button>
+
+            <div id="pkce-exchange-box" class="sub-box form-stack" hidden>
+              <div class="form-row">
+                <label class="field-label" for="pkce-auth-url">授权链接（若未自动弹窗请手动打开）</label>
+                <input id="pkce-auth-url" type="text" class="input" readonly />
+              </div>
+              <div class="form-row">
+                <label class="field-label" for="pkce-callback-input">粘贴回调 URL 或授权码（code）</label>
+                <input id="pkce-callback-input" type="text" class="input" placeholder="粘贴完整回调链接或 code 值…" />
+              </div>
+              <button id="btn-finish-pkce" type="button" class="btn btn-primary">换取访问令牌</button>
+            </div>
+          </div>
+
+          <!-- 模式 3: Electron Desktop local bridge -->
+          <div id="auth-pane-desktop" class="auth-pane form-stack" hidden>
+            <p class="field-hint">
+              适用于同砚 Electron 桌面版：点击自动探测本机 <code>local-bridge.json</code>，或粘贴文件内容 / 手动填写本机端口与桥接令牌。
+            </p>
+            <div class="action-row">
+              <button id="btn-probe-desktop" type="button" class="btn btn-ghost">自动探测本机桌面端</button>
+              <label class="btn btn-ghost file-btn">
+                选择 local-bridge.json
+                <input id="desktop-bridge-file" type="file" accept=".json,application/json" hidden />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="desktop-base-url">本机桥接地址</label>
+              <input id="desktop-base-url" type="url" class="input" placeholder="http://127.0.0.1:17890" />
+            </div>
+            <div class="form-row">
+              <label class="field-label" for="desktop-token">本机桥接令牌</label>
+              <input id="desktop-token" type="password" class="input" placeholder="local-bridge.json 中的 token" autocomplete="off" />
+            </div>
+            <button id="btn-save-desktop" type="button" class="btn btn-primary">测试并连接桌面端</button>
+          </div>
+
+          <hr class="divider" />
+          <div class="conn-footer">
+            <div id="conn-detail" class="muted-text">尚未连接</div>
+            <button id="btn-disconnect" type="button" class="btn btn-ghost btn-sm" hidden>断开连接</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== STICKY QUESTION BASKET ==================== -->
+    <footer id="basket-dock" class="basket-dock">
+      <div id="basket-drawer" class="basket-drawer" hidden>
+        <div class="basket-drawer-head">
+          <span class="field-label">待插题篮子（按选中顺序）</span>
+          <button id="btn-clear-basket" type="button" class="link-btn">清空</button>
+        </div>
+        <div class="form-row">
+          <input id="export-title" type="text" class="input input-sm" placeholder="可选：导出标题（默认「同砚题目」）" />
+        </div>
+        <ul id="basket-items" class="basket-list"></ul>
+      </div>
+
+      <div class="basket-toggles">
+        <label class="check-label">
+          <input id="opt-with-answer" type="checkbox" />
+          <span>附带答案与解析</span>
+        </label>
+        <label class="check-label">
+          <input id="opt-allow-missing-assets" type="checkbox" checked />
+          <span>允许跳过缺失图片</span>
+        </label>
+      </div>
+
+      <div class="basket-actions">
+        <button id="btn-toggle-basket" type="button" class="btn btn-ghost btn-sm">
+          篮子 <strong id="basket-count">0</strong>
+        </button>
+        <button id="btn-insert-ooxml" type="button" class="btn btn-primary basket-insert-btn" disabled>
+          插入到光标处（原生可编辑公式）
+        </button>
+        <button id="btn-download-docx" type="button" class="btn btn-ghost btn-sm" title="下载原生公式 .docx 文件" disabled>
+          .docx
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./taskpane.js"></script>
+</body>
+</html>

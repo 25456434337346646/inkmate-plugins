@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="inkmateWpsTab" label="同砚题库">
+        <group id="inkmateWpsMainGroup" label="同砚题库">
+          <button
+            id="btnInkmateOpenTaskpane"
+            label="同砚题库"
+            onAction="OnOpenTaskpane"
+            getImage="GetImage"
+            getEnabled="GetEnabled"
+            getVisible="GetVisible"
+            size="large"
+            supertip="打开同砚题库侧边栏：搜题、筛选常用目录并一键插入原生可编辑公式与配图"/>
+          <button
+            id="btnInkmateReverseImport"
+            label="选中题目入库"
+            onAction="OnReverseImport"
+            getImage="GetImage"
+            getEnabled="GetEnabled"
+            getVisible="GetVisible"
+            size="large"
+            supertip="读取当前 WPS 文档中选中的题目，自动解析题干、选项、答案与解析并查重录入同砚"/>
+          <button
+            id="btnInkmateSettings"
+            label="连接设置"
+            onAction="OnOpenSettings"
+            getImage="GetImage"
+            getEnabled="GetEnabled"
+            getVisible="GetVisible"
+            size="normal"
+            supertip="配置个人令牌（tku_）、公开 OAuth2 PKCE 或同砚桌面端本机直连"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

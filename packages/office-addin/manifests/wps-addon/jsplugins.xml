@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  WPS Office JS 加载项清单（jsplugins.xml）：
+  将本段 <jspluginonline> 合并至 WPS 配置目录的 jsplugins.xml 中即可加载。
+  如需本地离线目录加载，也可改为：
+  <jsplugin name="inkmate-office-addin" type="wps" url="file:///path/to/dist/wps-addon/" version="0.1.0" enable="enable"/>
+-->
+<jsplugins>
+  <jspluginonline
+    name="inkmate-office-addin"
+    type="wps"
+    url="http://127.0.0.1:38443/wps-addon/"
+    version="0.1.0"
+    enable="enable"/>
+</jsplugins>

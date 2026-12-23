@@ -1,0 +1,17 @@
+{
+  "base_url": "https://tiku.inkmate.cn",
+  "token": "",
+  "deck_root": "同砚",
+  "sync_wrong": true,
+  "sync_favorites": true,
+  "sync_topic_lists": true,
+  "sync_knowledge": true,
+  "sync_vocab": true,
+  "vocab_delete_mode": "suspend",
+  "sync_mastered_back": false,
+  "mastered_interval_days": 21,
+  "download_media": true,
+  "request_timeout_seconds": 30,
+  "sync_on_startup": false,
+  "space_ids": []
+}

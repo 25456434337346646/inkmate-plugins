@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "同砚剪题助手",
+  "short_name": "同砚剪题",
+  "version": "0.1.0",
+  "description": "面向同砚（Inkmate）的剪题与生词收集助手：支持区域截图、网页 DOM 公式无损抓取、双模式 AI 识图（同砚云端 / 本机直连自带 API）、实时相似题查重与 Overleaf 插入。",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "clipper@inkmate.app",
+      "strict_min_version": "115.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开同砚剪题助手",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "sidebar_action": {
+    "default_title": "同砚剪题助手",
+    "default_panel": "src/sidepanel/index.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/options/index.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "scripts": [
+      "src/background.js"
+    ],
+    "type": "module"
+  },
+  "permissions": [
+    "contextMenus",
+    "activeTab",
+    "scripting",
+    "storage",
+    "identity"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://*/*"
+  ],
+  "commands": {
+    "start-region-snip": {
+      "suggested_key": {
+        "default": "Alt+Shift+Q",
+        "mac": "Alt+Shift+Q"
+      },
+      "description": "框选区域截图剪题到同砚"
+    },
+    "clip-selection": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "无损提取网页选中内容到同砚"
+    }
+  }
+}

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="auto">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>同砚剪题助手 · 设置</title>
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="hero">
+        <div class="hero-brand">
+          <span class="seal" aria-hidden="true">砚</span>
+          <div>
+            <h1>同砚剪题助手 · 偏好与连接设置</h1>
+            <p>配置同砚 Open API v1 连接方式与双模式 AI 识图引擎（云端识图 / 本机直连自带第三方 API）。</p>
+          </div>
+        </div>
+      </header>
+
+      <div id="globalBanner" class="banner hidden" role="status" aria-live="polite"></div>
+
+      <!-- 一、连接同砚账号 -->
+      <section class="card">
+        <div class="card-head">
+          <h2>1. 同砚（Inkmate）账号连接</h2>
+          <span class="tag">Open API v1</span>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="连接方式">
+          <button type="button" class="auth-tab active" data-auth="pat">
+            <strong>个人访问令牌（PAT）</strong>
+            <span>推荐网站版 / 自部署版（tku_ 前缀）</span>
+          </button>
+          <button type="button" class="auth-tab" data-auth="pkce">
+            <strong>公开 OAuth2 + PKCE</strong>
+            <span>免手动复制令牌，一键授权登录</span>
+          </button>
+          <button type="button" class="auth-tab" data-auth="desktop">
+            <strong>桌面端本机直连</strong>
+            <span>连接本机 Electron 同砚 local-bridge</span>
+          </button>
+        </div>
+
+        <!-- PAT 配置面板 -->
+        <div id="authPanelPat" class="auth-panel">
+          <label class="field">
+            <span>同砚服务地址（Base URL）</span>
+            <input id="patBaseUrl" type="url" placeholder="https://tiku.inkmate.app 或 http://127.0.0.1:3000" />
+          </label>
+          <label class="field">
+            <span>个人访问令牌（PAT，<code>tku_</code> 开头）<em class="local-pill">仅存本机</em></span>
+            <div class="secret-row">
+              <input id="patToken" type="password" autocomplete="off" placeholder="tku_xxxxxxxxxxxxxxxxxxxxxxxx" />
+              <button type="button" class="btn btn-secondary" data-toggle-secret="patToken">显示</button>
+            </div>
+          </label>
+          <p class="helper">
+            在同砚网页端「个人中心 → 开放接口 / 访问令牌」新建令牌，建议勾选
+            <code>profile:read</code>、<code>spaces:read</code>、<code>catalogs:read/write</code>、
+            <code>questions:read/write</code>、<code>images:write</code>、<code>ai:ocr</code>、<code>practice:write</code>。
+          </p>
+        </div>
+
+        <!-- PKCE 配置面板 -->
+        <div id="authPanelPkce" class="auth-panel hidden">
+          <div class="grid-2">
+            <label class="field">
+              <span>同砚服务地址（Base URL）</span>
+              <input id="pkceBaseUrl" type="url" placeholder="https://tiku.inkmate.app" />
+            </label>
+            <label class="field">
+              <span>公开客户端 Client ID</span>
+              <input id="pkceClientId" type="text" placeholder="inkmate-browser-extension" />
+            </label>
+          </div>
+          <label class="field">
+            <span>扩展回调地址（Redirect URI，配置到同砚 OAuth 客户端白名单）</span>
+            <div class="secret-row">
+              <input id="pkceRedirectUri" type="text" readonly />
+              <button id="btnCopyRedirect" type="button" class="btn btn-secondary">复制</button>
+            </div>
+          </label>
+          <div class="inline-actions">
+            <button id="btnLaunchPkce" type="button" class="btn btn-primary">发起 PKCE 授权登录</button>
+            <button id="btnClearPkce" type="button" class="btn btn-danger-outline">清除 OAuth 令牌</button>
+            <span id="pkceStatusText" class="status-inline"></span>
+          </div>
+        </div>
+
+        <!-- 桌面端本机桥接面板 -->
+        <div id="authPanelDesktop" class="auth-panel hidden">
+          <div class="grid-2">
+            <label class="field">
+              <span>桌面端桥接地址（api_base）</span>
+              <input id="desktopBaseUrl" type="url" placeholder="http://127.0.0.1:19527" />
+            </label>
+            <label class="field">
+              <span>桥接令牌（token）<em class="local-pill">仅存本机</em></span>
+              <div class="secret-row">
+                <input id="desktopToken" type="password" autocomplete="off" placeholder="来自 data/local-bridge.json" />
+                <button type="button" class="btn btn-secondary" data-toggle-secret="desktopToken">显示</button>
+              </div>
+            </label>
+          </div>
+          <label class="field">
+            <span>快捷导入：粘贴或选择本机 <code>local-bridge.json</code> 内容（纯本机解析，不上传）</span>
+            <div class="bridge-import-row">
+              <textarea id="bridgeJsonPaste" rows="2" placeholder='{"api_base":"http://127.0.0.1:19527","token":"..."}'></textarea>
+              <div class="bridge-import-btns">
+                <button id="btnParseBridgeJson" type="button" class="btn btn-secondary">解析填入</button>
+                <label class="btn btn-secondary">
+                  选文件
+                  <input id="inputBridgeFile" type="file" accept=".json,application/json" hidden />
+                </label>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div class="card-footer">
+          <div id="connTestResult" class="test-result"></div>
+          <div class="footer-btns">
+            <button id="btnTestInkmate" type="button" class="btn btn-secondary">测试同砚连接</button>
+            <button id="btnSaveConnection" type="button" class="btn btn-primary">保存连接设置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 二、双模式 AI 识图引擎（含自带第三方 API BYOK） -->
+      <section class="card">
+        <div class="card-head">
+          <h2>2. 双模式 AI 识图引擎</h2>
+          <span class="tag tag-green">隐私隔离</span>
+        </div>
+
+        <div class="engine-radio-grid">
+          <label class="engine-card" for="radioEngineCloud">
+            <input id="radioEngineCloud" type="radio" name="aiEngine" value="cloud" checked />
+            <div>
+              <strong>Mode A：同砚云端识图（默认）</strong>
+              <p>调用 <code>POST /api/open/v1/ai/ocr</code>，开箱即用，支持多题拆分，识别后展示本次消耗的同砚点数。</p>
+            </div>
+          </label>
+          <label class="engine-card" for="radioEngineByok">
+            <input id="radioEngineByok" type="radio" name="aiEngine" value="byok" />
+            <div>
+              <strong>Mode B：自带第三方视觉 API（BYOK）</strong>
+              <p>使用您自己的 OpenAI / Gemini / 通义千问 / 兼容中转 API Key，消耗 0 同砚点数。</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- 明确的隐私与安全声明 -->
+        <div class="privacy-box" role="note">
+          <strong>安全与隐私承诺（BYOK 严格隔离）：</strong>
+          <ul>
+            <li>
+              您的第三方 <code>API Key</code> <strong>仅保存在本机浏览器的 <code>chrome.storage.local</code></strong>，
+              <strong>绝不写入 <code>chrome.storage.sync</code> 云端同步</strong>。
+            </li>
+            <li>
+              使用自带第三方 API 识图或测试连接时，请求由扩展后台 <strong>直接发往您填写的第三方 <code>Base URL</code></strong>，
+              <strong>绝不经由同砚（tiku）服务器转发、代持或记录</strong>。
+            </li>
+            <li>您可随时点击下方「清除本机 API Key」立即从本机存储彻底删除密钥。</li>
+          </ul>
+        </div>
+
+        <div class="preset-bar">
+          <span class="preset-label">快捷预设：</span>
+          <div id="byokPresetButtons" class="preset-chips"></div>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>第三方 API Base URL（OpenAI 兼容）</span>
+            <input id="byokBaseUrl" type="url" placeholder="https://api.openai.com/v1" />
+          </label>
+          <label class="field">
+            <span>视觉模型名称（Model）</span>
+            <input id="byokModel" type="text" placeholder="如 gpt-4o-mini / gemini-2.5-flash / qwen-vl-max-latest" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>第三方 API Key <em class="local-pill">仅存本机 storage.local · 永不云同步</em></span>
+          <div class="secret-row">
+            <input id="byokApiKey" type="password" autocomplete="off" placeholder="sk-... 或您的第三方密钥" />
+            <button type="button" class="btn btn-secondary" data-toggle-secret="byokApiKey">显示</button>
+          </div>
+        </label>
+
+        <label class="field">
+          <span>自定义附加提示词（可选）</span>
+          <textarea
+            id="byokCustomPrompt"
+            rows="2"
+            placeholder="例如：优先保留英语原文双引号；解析请给出分步要点…"
+          ></textarea>
+        </label>
+
+        <div class="card-footer">
+          <div id="byokTestResult" class="test-result"></div>
+          <div class="footer-btns">
+            <button id="btnClearByokKey" type="button" class="btn btn-danger-outline">清除本机 API Key</button>
+            <button id="btnTestByok" type="button" class="btn btn-secondary">测试第三方连接</button>
+            <button id="btnSaveAi" type="button" class="btn btn-primary">保存 AI 设置</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 三、通用偏好与快捷键 -->
+      <section class="card">
+        <div class="card-head">
+          <h2>3. 通用偏好与快捷键</h2>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span>侧边栏与设置页主题</span>
+            <select id="prefTheme">
+              <option value="auto">跟随系统（自动浅色宣纸 / 深色墨韵）</option>
+              <option value="light">浅色宣纸</option>
+              <option value="dark">深色墨韵</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>相似题实时查重</span>
+            <div class="checkbox-card">
+              <input id="prefAutoDedup" type="checkbox" checked />
+              <span>输入或识别题干时自动调用 <code>/questions/similar</code> 提示重复题</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="shortcut-list">
+          <div><kbd>Alt+Shift+Q</kbd><span>框选网页区域截图剪题到同砚</span></div>
+          <div><kbd>Alt+Shift+S</kbd><span>无损提取网页选中内容与 LaTeX 公式（0 点数）</span></div>
+        </div>
+        <p class="helper">
+          如需修改快捷键，请在浏览器地址栏打开 <code>edge://extensions/shortcuts</code>、
+          <code>chrome://extensions/shortcuts</code> 或 Firefox 的扩展管理快捷键页面进行自定义。
+        </p>
+
+        <div class="card-footer">
+          <div id="prefSaveStatus" class="test-result"></div>
+          <div class="footer-btns">
+            <button id="btnSavePrefs" type="button" class="btn btn-primary">保存通用偏好</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./options.js"></script>
+  </body>
+</html>

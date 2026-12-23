@@ -1,0 +1,12 @@
+{
+  "name": "@inkmate/browser-extension",
+  "version": "0.1.0",
+  "description": "同砚剪题助手 — Edge / Chrome / Firefox Manifest V3 剪题、双模式 AI 识图与生词收集扩展",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "test": "node --test ./test/*.test.mjs"
+  }
+}

@@ -1,0 +1,332 @@
+/* 同砚（Inkmate）Obsidian 插件样式 —— 全面基于 Obsidian CSS 变量，自动适配浅色与深色主题 */
+
+.inkmate-question-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.inkmate-question-card {
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 3px solid var(--interactive-accent);
+  border-radius: var(--radius-m, 8px);
+  padding: 14px 16px;
+  color: var(--text-normal);
+  line-height: 1.65;
+}
+
+.inkmate-question-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: var(--font-ui-small, 0.85em);
+  color: var(--text-muted);
+}
+
+.inkmate-question-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-s, 4px);
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.inkmate-question-id {
+  font-family: var(--font-monospace);
+  color: var(--text-accent);
+  font-weight: 600;
+}
+
+.inkmate-question-difficulty {
+  color: var(--text-muted);
+}
+
+.inkmate-question-source {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.inkmate-question-stem {
+  margin-bottom: 10px;
+  color: var(--text-normal);
+}
+
+.inkmate-question-stem p:first-child {
+  margin-top: 0;
+}
+
+.inkmate-question-stem p:last-child {
+  margin-bottom: 0;
+}
+
+.inkmate-question-options {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 6px 14px;
+}
+
+.inkmate-question-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius-s, 4px);
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.inkmate-question-option-label {
+  font-weight: 600;
+  color: var(--interactive-accent);
+  flex-shrink: 0;
+}
+
+.inkmate-question-subquestions {
+  margin: 10px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--background-modifier-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inkmate-subquestion-item {
+  font-size: 0.96em;
+}
+
+.inkmate-answer-details {
+  margin-top: 10px;
+  border-top: 1px dashed var(--background-modifier-border);
+  padding-top: 8px;
+}
+
+.inkmate-answer-details > summary {
+  cursor: pointer;
+  color: var(--interactive-accent);
+  font-weight: 600;
+  font-size: var(--font-ui-small, 0.9em);
+  user-select: none;
+  list-style: disclosure-closed;
+}
+
+.inkmate-answer-details[open] > summary {
+  list-style: disclosure-open;
+  margin-bottom: 8px;
+}
+
+.inkmate-answer-body {
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-s, 6px);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inkmate-answer-section,
+.inkmate-analysis-section {
+  color: var(--text-normal);
+}
+
+.inkmate-section-label {
+  font-weight: 600;
+  color: var(--text-accent);
+  margin-right: 4px;
+}
+
+.inkmate-question-meta {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inkmate-meta-chip {
+  font-size: 0.78em;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: var(--background-primary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-muted);
+}
+
+.inkmate-question-loading,
+.inkmate-question-empty,
+.inkmate-question-error {
+  padding: 10px 14px;
+  border-radius: var(--radius-m, 6px);
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  font-size: var(--font-ui-small, 0.9em);
+  color: var(--text-muted);
+}
+
+.inkmate-question-error {
+  border-left: 3px solid var(--text-error);
+  color: var(--text-error);
+}
+
+/* 行内 [[tiku:ID]] 渲染 */
+.inkmate-inline-tiku-wrapper {
+  display: inline-block;
+  vertical-align: baseline;
+  max-width: 100%;
+}
+
+.inkmate-inline-tiku-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: var(--radius-s, 4px);
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--interactive-accent);
+  font-size: 0.9em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.inkmate-inline-tiku-chip:hover {
+  background-color: var(--background-modifier-hover);
+}
+
+.inkmate-inline-tiku-popover {
+  display: block;
+  margin: 8px 0;
+}
+
+/* 插入同砚题目 Modal Picker */
+.inkmate-picker-modal .inkmate-picker-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.inkmate-picker-modal .inkmate-picker-search {
+  flex: 1 1 240px;
+}
+
+.inkmate-picker-modal .inkmate-picker-select {
+  min-width: 130px;
+}
+
+.inkmate-picker-modal .inkmate-picker-status {
+  font-size: var(--font-ui-small, 0.85em);
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.inkmate-picker-modal .inkmate-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.inkmate-picker-modal .inkmate-picker-item {
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m, 6px);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inkmate-picker-modal .inkmate-picker-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-ui-small, 0.85em);
+  color: var(--text-muted);
+}
+
+.inkmate-picker-modal .inkmate-picker-item-stem {
+  color: var(--text-normal);
+  font-size: 0.94em;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+.inkmate-picker-modal .inkmate-picker-item-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* 设置页状态条与空间列表 */
+.inkmate-settings-status {
+  padding: 10px 12px;
+  margin: 8px 0 16px;
+  border-radius: var(--radius-m, 6px);
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--text-normal);
+  font-size: var(--font-ui-small, 0.9em);
+}
+
+.inkmate-settings-status.is-connected {
+  border-left: 3px solid var(--interactive-accent);
+}
+
+.inkmate-settings-status.is-error {
+  border-left: 3px solid var(--text-error);
+  color: var(--text-error);
+}
+
+.inkmate-settings-section-title {
+  margin-top: 20px;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.inkmate-space-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m, 6px);
+  background-color: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.inkmate-space-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+.inkmate-space-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-normal);
+}
+
+.inkmate-space-meta {
+  font-size: 0.82em;
+  color: var(--text-muted);
+}
