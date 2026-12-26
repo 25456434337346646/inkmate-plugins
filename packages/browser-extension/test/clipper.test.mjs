@@ -771,7 +771,7 @@ test("PKCE S256 校验码与桌面端 local-bridge.json 解析", async () => {
   assert.ok(state.length >= 16);
 
   const authUrl = buildAuthorizeUrl({
-    baseUrl: "https://tiku.inkmate.app/",
+    baseUrl: "https://inkmate.work/",
     clientId: "inkmate-browser-extension",
     redirectUri: "https://ext.chromiumapp.org/callback",
     codeChallenge: challenge,
@@ -783,9 +783,9 @@ test("PKCE S256 校验码与桌面端 local-bridge.json 解析", async () => {
   assert.equal(parsed.searchParams.get("code_challenge"), challenge);
 
   const bridge = parseBridgeJsonText(
-    JSON.stringify({ api_base: "http://127.0.0.1:19527/", token: "bridge_token_1234567890", port: 19527 }),
+    JSON.stringify({ api_base: "http://127.0.0.1:17890/", token: "bridge_token_1234567890", port: 17890 }),
   );
-  assert.equal(bridge.desktopBaseUrl, "http://127.0.0.1:19527");
+  assert.equal(bridge.desktopBaseUrl, "http://127.0.0.1:17890");
   assert.equal(bridge.desktopToken, "bridge_token_1234567890");
   assert.throws(() => parseBridgeJsonText('{"api_base":"https://evil.com","token":"1234567890123456"}'), /回环/);
 });

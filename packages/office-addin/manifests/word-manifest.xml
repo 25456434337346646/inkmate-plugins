@@ -13,7 +13,7 @@
   <Description DefaultValue="在 Microsoft Word 中搜索同砚题库并一键插入原生可编辑 OMML 公式与配图，或将选中的旧试卷题目反向录入同砚。"/>
   <IconUrl DefaultValue="https://127.0.0.1:38443/taskpane/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://127.0.0.1:38443/taskpane/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="https://github.com/inkmate-work/inkmate-plugins"/>
+  <SupportUrl DefaultValue="https://github.com/25456434337346646/inkmate-plugins"/>
   <AppDomains>
     <AppDomain>https://127.0.0.1:38443</AppDomain>
     <AppDomain>https://inkmate.work</AppDomain>
@@ -88,7 +88,7 @@
         <bt:Image id="Inkmate.Icon.80x80" DefaultValue="https://127.0.0.1:38443/taskpane/assets/icon-80.png"/>
       </bt:Images>
       <bt:Urls>
-        <bt:Url id="Inkmate.GetStarted.LearnMoreUrl" DefaultValue="https://github.com/inkmate-work/inkmate-plugins"/>
+        <bt:Url id="Inkmate.GetStarted.LearnMoreUrl" DefaultValue="https://github.com/25456434337346646/inkmate-plugins"/>
         <bt:Url id="Inkmate.Taskpane.Url" DefaultValue="https://127.0.0.1:38443/taskpane/index.html?host=word"/>
         <bt:Url id="Inkmate.ReverseTaskpane.Url" DefaultValue="https://127.0.0.1:38443/taskpane/index.html?host=word&amp;tab=reverse"/>
       </bt:Urls>

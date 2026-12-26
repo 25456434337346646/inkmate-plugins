@@ -87,10 +87,10 @@ async function hydrateAll() {
   applyTheme(memory.theme);
   setAuthTab(conn.authMode);
 
-  $("patBaseUrl").value = conn.baseUrl || "https://tiku.inkmate.app";
+  $("patBaseUrl").value = conn.baseUrl || "https://inkmate.work";
   $("patToken").value = conn.patToken || "";
 
-  $("pkceBaseUrl").value = conn.baseUrl || "https://tiku.inkmate.app";
+  $("pkceBaseUrl").value = conn.baseUrl || "https://inkmate.work";
   $("pkceClientId").value = conn.oauthClientId || "inkmate-browser-extension";
   const redirectUri = ext?.identity?.getRedirectURL
     ? ext.identity.getRedirectURL("callback")
@@ -100,7 +100,7 @@ async function hydrateAll() {
     ? "已保存本机 OAuth 访问令牌"
     : "尚未通过 PKCE 登录";
 
-  $("desktopBaseUrl").value = conn.desktopBaseUrl || "http://127.0.0.1:19527";
+  $("desktopBaseUrl").value = conn.desktopBaseUrl || "http://127.0.0.1:17890";
   $("desktopToken").value = conn.desktopToken || "";
 
   // AI 设置
@@ -123,10 +123,10 @@ function collectConnectionPatch() {
     currentAuthMode === "pkce" ? $("pkceBaseUrl").value.trim() : $("patBaseUrl").value.trim();
   return {
     authMode: currentAuthMode,
-    baseUrl: sharedBaseUrl || "https://tiku.inkmate.app",
+    baseUrl: sharedBaseUrl || "https://inkmate.work",
     patToken: $("patToken").value.trim(),
     oauthClientId: $("pkceClientId").value.trim() || "inkmate-browser-extension",
-    desktopBaseUrl: $("desktopBaseUrl").value.trim() || "http://127.0.0.1:19527",
+    desktopBaseUrl: $("desktopBaseUrl").value.trim() || "http://127.0.0.1:17890",
     desktopToken: $("desktopToken").value.trim(),
   };
 }

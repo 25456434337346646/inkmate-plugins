@@ -19,9 +19,9 @@ export const STORAGE_KEYS = Object.freeze({
 
 export const DEFAULT_CONNECTION_CONFIG = Object.freeze({
   authMode: "pat", // "pat" | "pkce" | "desktop"
-  baseUrl: "https://tiku.inkmate.app",
+  baseUrl: "https://inkmate.work",
   oauthClientId: "inkmate-browser-extension",
-  desktopBaseUrl: "http://127.0.0.1:19527",
+  desktopBaseUrl: "http://127.0.0.1:17890",
   // 以下字段严格仅存 storage.local
   patToken: "",
   oauthAccessToken: "",

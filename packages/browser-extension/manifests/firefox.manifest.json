@@ -6,7 +6,7 @@
   "description": "面向同砚（Inkmate）的剪题与生词收集助手：支持区域截图、网页 DOM 公式无损抓取、双模式 AI 识图（同砚云端 / 本机直连自带 API）、实时相似题查重与 Overleaf 插入。",
   "browser_specific_settings": {
     "gecko": {
-      "id": "clipper@inkmate.app",
+      "id": "clipper@inkmate.work",
       "strict_min_version": "115.0"
     }
   },
